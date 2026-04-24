@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <meta name="theme-color" content="#218085">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <title>Eddy County Digital Dig</title>
+    <meta name="description" content="Interactive 3D Archaeological Site Exploration for Android devices">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRWRkeSBDb3VudHkgRGlnaXRhbCBEaWciLCJzaG9ydF9uYW1lIjoiRGlnaXRhbERpZyIsImRlc2NyaXB0aW9uIjoiSW50ZXJhY3RpdmUgM0QgQXJjaGFlb2xvZ2ljYWwgU2l0ZSBFeHBsb3JhdGlvbiIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMWYyMTIxIiwidGhlbWVfY29sb3IiOiIjMjE4MDg1IiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1qSTBJaUJvWldsbmFIUTlJakl5TkNJZ2RtbGxkMEp2ZUQwaU1DQXdJREkwTUNBeU5EQWlJR1pwYkd3OUltNXZibVVpSUhOMGNtOXJaVDBpSXpJeE9EQTROU0lnYzNSeWIydGxMWGRwWkhSb1BTSXlJajQ4Y21WamRDQjNhV1IwYUQwaU1qUXdJaUJvWldsbmFIUTlJakl3TUNJaVptbHNiRDBpSXpJeE9EQTROVUNJZ2NuZzlJakV5SUNJK1BDOXlaV04wUGp3dmMzWm5QUT09IiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJzaXplcyI6IjI0MHgyNDAifV19">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Mobile Navigation Bar -->
+    <nav class="mobile-nav">
+        <div class="nav-content">
+            <h1>Eddy County Digital Dig</h1>
+            <button id="menu-btn" class="btn btn--secondary btn--sm">⚙️</button>
+        </div>
+    </nav>
+
+    <!-- 3D Scene Container -->
+    <div id="scene-container" class="fullscreen-scene">
+        <canvas id="three-canvas"></canvas>
+    </div>
+
+    <!-- Touch Controls Overlay -->
+    <div class="touch-controls">
+        <!-- Virtual Joystick -->
+        <div id="virtual-joystick" class="joystick-container">
+            <div class="joystick-base">
+                <div class="joystick-knob" id="joystick-knob"></div>
+            </div>
+            <div class="joystick-label">Move</div>
+        </div>
+
+        <!-- Control Instructions -->
+        <div class="control-hints">
+            <div class="hint">👆 Drag to look around</div>
+            <div class="hint">👆 Tap artifacts to explore</div>
+            <div class="hint">🤏 Pinch to zoom</div>
+        </div>
+
+        <!-- Time of Day Controls -->
+        <div class="time-controls">
+            <button id="morning-btn" class="time-btn active" data-time="morning">🌅</button>
+            <button id="noon-btn" class="time-btn" data-time="noon">☀️</button>
+            <button id="evening-btn" class="time-btn" data-time="evening">🌇</button>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button id="fab-help" class="fab">❓</button>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fullscreen-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>Loading Eddy County Digital Dig...</h2>
+            <p>Preparing enhanced 3D archaeological site</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Install Prompt -->
+    <div id="install-prompt" class="install-banner hidden">
+        <div class="install-content">
+            <span>📱 Install this app on your device for the best experience!</span>
+            <button id="install-btn" class="btn btn--primary btn--sm">Install</button>
+            <button id="dismiss-install" class="btn btn--outline btn--sm">Later</button>
+        </div>
+    </div>
+
+    <!-- Artifact Modal -->
+    <div id="artifact-modal" class="modal hidden">
+        <div class="modal-content mobile-modal">
+            <div class="modal-header">
+                <h2 id="artifact-name">Artifact Name</h2>
+                <button id="close-modal" class="btn btn--secondary">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="artifact-details">
+                    <div class="artifact-section">
+                        <h3>📍 Location</h3>
+                        <p id="artifact-location">Location will appear here</p>
+                    </div>
+                    <div class="artifact-section">
+                        <h3>📝 Description</h3>
+                        <p id="artifact-description">Description will appear here</p>
+                    </div>
+                    <div class="artifact-section">
+                        <h3>📅 Estimated Date</h3>
+                        <p id="artifact-date">Date will appear here</p>
+                    </div>
+                    <div class="artifact-section">
+                        <h3>🧱 Material</h3>
+                        <p id="artifact-material">Material will appear here</p>
+                    </div>
+                    <div class="artifact-section">
+                        <h3>🔍 Condition</h3>
+                        <p id="artifact-condition">Condition will appear here</p>
+                    </div>
+                </div>
+                <div class="artifact-actions">
+                    <button id="measure-btn" class="btn btn--outline btn--full-width">📏 Measure Tool</button>
+                    <button id="photo-btn" class="btn btn--outline btn--full-width">📸 Photo Mode</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div id="tutorial-modal" class="modal">
+        <div class="modal-content mobile-modal">
+            <div class="modal-header">
+                <h2>🏛️ Welcome to the Digital Dig</h2>
+                <button id="close-tutorial" class="btn btn--secondary">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="tutorial-section">
+                    <h3>📱 Touch Controls</h3>
+                    <ul class="control-list">
+                        <li><strong>🕹️ Virtual Joystick:</strong> Move around the site</li>
+                        <li><strong>👆 Drag:</strong> Look around and rotate camera</li>
+                        <li><strong>🤏 Pinch:</strong> Zoom in and out</li>
+                        <li><strong>👆 Tap:</strong> Interact with artifacts</li>
+                        <li><strong>🌅 Time Controls:</strong> Change lighting conditions</li>
+                    </ul>
+                </div>
+                <div class="tutorial-section">
+                    <h3>🏺 Archaeological Features</h3>
+                    <ul class="feature-list">
+                        <li>Explore 4 excavation units (A, B, C, D)</li>
+                        <li>Discover 8 different artifacts</li>
+                        <li>Examine detailed soil stratigraphy</li>
+                        <li>Study Chihuahuan Desert vegetation</li>
+                    </ul>
+                </div>
+                <button id="start-exploration" class="btn btn--primary btn--full-width btn--lg">🚀 Start Exploring</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal hidden">
+        <div class="modal-content mobile-modal">
+            <div class="modal-header">
+                <h2>📚 Help & Information</h2>
+                <button id="close-help" class="btn btn--secondary">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h3>🎯 Site Overview</h3>
+                    <p>This archaeological site represents a Chihuahuan Desert settlement dating from 900-1400 CE. The enhanced 3D environment features realistic vegetation, detailed excavation units, and scientifically accurate artifact placements.</p>
+                </div>
+                <div class="help-section">
+                    <h3>🔧 Performance Tips</h3>
+                    <ul>
+                        <li>Use the time controls to optimize lighting</li>
+                        <li>Close background apps for better performance</li>
+                        <li>Enable full-screen mode for immersive experience</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h3>🏺 Excavation Units</h3>
+                    <p><strong>Unit A:</strong> Central hearth and storage features<br>
+                    <strong>Unit B:</strong> Midden area with artifact concentration<br>
+                    <strong>Unit C:</strong> Tool manufacturing area<br>
+                    <strong>Unit D:</strong> Ritual and burial context</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r150/three.min.js"></script>
+    
+    <!-- Main Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
